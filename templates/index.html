@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parkinson's Disease Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0d1117 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #0f1419;
+            border-radius: 24px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a1f3a 0%, #0d1117 100%);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        header h1 {
+            font-size: 2.8em;
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header p {
+            font-size: 1.05em;
+            opacity: 0.75;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+        }
+
+        .main-content {
+            padding: 50px 40px;
+        }
+
+        /* Age input removed */
+
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .input-box {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 40px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .input-box:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-box h2 {
+            color: #ffffff;
+            margin-bottom: 12px;
+            font-size: 1.6em;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-box p {
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 12px;
+            font-size: 0.95em;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+        }
+
+        .input-box p:last-of-type {
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 18px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.95);
+            color: #0f1419;
+            padding: 12px 32px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.95em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .file-label:hover {
+            background: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.15);
+        }
+
+        .file-name {
+            margin-top: 18px;
+            color: rgba(76, 175, 80, 0.9);
+            font-weight: 600;
+            min-height: 20px;
+            font-size: 0.95em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .button-section {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .btn {
+            padding: 14px 44px;
+            font-size: 1.05em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-analyze {
+            background: rgba(255, 255, 255, 0.95);
+            color: #0f1419;
+            min-width: 220px;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-analyze:hover:not(:disabled) {
+            background: #ffffff;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-analyze:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            min-width: 180px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.15) 0%, rgba(244, 67, 54, 0.08) 100%);
+            color: #ff6b6b;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: none;
+            border-left: 4px solid rgba(244, 67, 54, 0.6);
+            border: 1px solid rgba(244, 67, 54, 0.2);
+            animation: slideDown 0.3s ease;
+            font-weight: 500;
+        }
+
+        .warning-message {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.15) 0%, rgba(255, 193, 7, 0.08) 100%);
+            color: #ffb74d;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: none;
+            border-left: 4px solid rgba(255, 193, 7, 0.6);
+            border: 1px solid rgba(255, 193, 7, 0.2);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.03) 100%);
+            border-left: 5px solid rgba(255, 255, 255, 0.2);
+            padding: 28px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .result-card:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .result-card.drawing {
+            border-left-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .result-card.voice {
+            border-left-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .result-card.combined {
+            border-left-color: rgba(76, 175, 80, 0.6);
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+            border: 1px solid rgba(76, 175, 80, 0.15);
+        }
+
+        .result-card h3 {
+            color: #ffffff;
+            margin-bottom: 16px;
+            font-size: 1.25em;
+            font-weight: 600;
+        }
+
+        .result-status {
+            font-size: 1.6em;
+            font-weight: 700;
+            margin: 18px 0;
+            letter-spacing: 0.5px;
+        }
+
+        .healthy {
+            color: rgba(76, 175, 80, 0.95);
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.2);
+        }
+
+        .parkinson {
+            color: rgba(244, 67, 54, 0.95);
+            text-shadow: 0 0 10px rgba(244, 67, 54, 0.2);
+        }
+
+        .confidence {
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 12px;
+            font-size: 0.95em;
+            font-weight: 300;
+        }
+
+        .consensus {
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 12px;
+            font-style: italic;
+            font-size: 0.95em;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 300;
+            font-size: 1.05em;
+        }
+
+        .precautions-section {
+            margin-top: 40px;
+            display: none;
+        }
+
+        .precautions-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 25px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .precautions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+        }
+
+        .precaution-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 26px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .precaution-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), transparent);
+        }
+
+        .precaution-card:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .precaution-icon {
+            font-size: 2.2em;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .precaution-title {
+            font-size: 1.15em;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .precaution-text {
+            font-size: 0.95em;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.5;
+            font-weight: 300;
+        }
+
+        /* positive quote section removed */
+
+        @media (max-width: 768px) {
+            .input-section {
+                grid-template-columns: 1fr;
+            }
+
+            /* age-related responsive styles removed */
+
+            header h1 {
+                font-size: 2em;
+            }
+
+            .main-content {
+                padding: 30px 20px;
+            }
+
+            .button-section {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            header {
+                padding: 35px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1> Parkinson's Disease Detection System</h1>
+            <p>Advanced Multi-Modal Diagnostic Analysis Platform</p>
+        </header>
+
+        <div class="main-content">
+            <div class="error-message" id="errorMsg"></div>
+            <div class="warning-message" id="warningMsg"></div>
+
+            <!-- Age Input Section removed -->
+
+            <!-- File Upload Section -->
+            <div class="input-section">
+                <!-- Drawing Upload -->
+                <div class="input-box">
+                    <h2> Spiral Drawing</h2>
+                    <p>Upload your spiral drawing image</p>
+                    <p>For best results, upload a clear image of a hand-drawn spiral</p>
+                    <label class="file-label" for="drawingInput">Choose Image (PNG/JPG)</label>
+                    <input type="file" id="drawingInput" class="file-input" accept=".png,.jpg,.jpeg">
+                    <div class="file-name" id="drawingName"></div>
+                </div>
+
+                <!-- Voice Upload -->
+                <div class="input-box">
+                    <h2> Voice Sample</h2>
+                    <p>Upload your voice recording</p>
+                    <p>Minimum 2 seconds, maximum 60 seconds of clear speech</p>
+                    <label class="file-label" for="voiceInput">Choose Audio (WAV/M4A/MP3)</label>
+                    <input type="file" id="voiceInput" class="file-input" accept=".wav,.m4a,.mp3">
+                    <div class="file-name" id="voiceName"></div>
+                </div>
+            </div>
+
+            <div class="button-section">
+                <button class="btn btn-analyze" id="analyzeBtn" onclick="analyzeFiles()"> Analyze</button>
+                <button class="btn btn-reset" onclick="resetForm()">↻ Reset</button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing your files...</p>
+            </div>
+
+            <div class="results-section" id="resultsSection">
+                <div id="resultsContainer"></div>
+                
+                <!-- Precautions Section -->
+                <div class="precautions-section" id="precautionsSection">
+                    <div class="precautions-title">📋 Recommendations & Precautions</div>
+                    <div class="precautions-grid" id="precautionsGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // File input handlers
+        document.getElementById('drawingInput').addEventListener('change', function(e) {
+            document.getElementById('drawingName').textContent = e.target.files[0]?.name || '';
+            // Clear error messages immediately when file is selected
+            setTimeout(clearErrorMessages, 100);
+        });
+
+        document.getElementById('voiceInput').addEventListener('change', function(e) {
+            document.getElementById('voiceName').textContent = e.target.files[0]?.name || '';
+            // Clear error messages immediately when file is selected
+            setTimeout(clearErrorMessages, 100);
+        });
+
+        function clearErrorMessages() {
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('warningMsg').style.display = 'none';
+        }
+
+        function validateInputs() {
+            const drawingInput = document.getElementById('drawingInput');
+            const voiceInput = document.getElementById('voiceInput');
+            
+            const hasDrawing = drawingInput.files && drawingInput.files.length > 0;
+            const hasVoice = voiceInput.files && voiceInput.files.length > 0;
+
+            if (!hasDrawing && !hasVoice) {
+                showError('Please upload at least one file (drawing or voice).');
+                return false;
+            }
+
+            return true;
+        }
+
+        function analyzeFiles() {
+            const errorMsg = document.getElementById('errorMsg');
+            const loading = document.getElementById('loading');
+
+            // Clear any existing error messages before validation
+            clearErrorMessages();
+
+            if (!validateInputs()) {
+                return;
+            }
+
+            const formData = new FormData();
+            
+            const drawingFiles = document.getElementById('drawingInput').files;
+            const voiceFiles = document.getElementById('voiceInput').files;
+            
+            console.log('Drawing files in analyzeFiles:', drawingFiles.length);
+            console.log('Voice files in analyzeFiles:', voiceFiles.length);
+            
+            if (drawingFiles.length > 0) {
+                formData.append('drawing', drawingFiles[0]);
+                console.log('Added drawing file:', drawingFiles[0].name);
+            }
+            if (voiceFiles.length > 0) {
+                formData.append('voice', voiceFiles[0]);
+                console.log('Added voice file:', voiceFiles[0].name);
+            }
+
+            loading.style.display = 'block';
+            errorMsg.style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'none';
+
+            fetch('/analyze', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                loading.style.display = 'none';
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    displayResults(data);
+                }
+            })
+            .catch(error => {
+                loading.style.display = 'none';
+                showError(`Network error: ${error.message}`);
+            });
+        }
+
+        function displayResults(data) {
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultsSection = document.getElementById('resultsSection');
+            let html = '';
+
+            function safeStatus(obj, fallback = 'Unknown') {
+                if (!obj) return fallback;
+                if (typeof obj.status === 'string' && obj.status.trim() !== '') return obj.status;
+                if (typeof obj.prediction !== 'undefined') {
+                    return obj.prediction === 1 ? 'Parkinson Detected' : 'Healthy';
+                }
+                return fallback;
+            }
+
+            // Drawing Results
+            if (data.drawing) {
+                const statusText = safeStatus(data.drawing);
+                html += `
+                    <div class="result-card drawing">
+                        <h3> Spiral Drawing Analysis</h3>
+                        <div class="result-status ${statusText.toLowerCase().includes('parkinson') ? 'parkinson' : 'healthy'}">
+                            ${statusText}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Voice Results
+            if (data.voice) {
+                const statusText = safeStatus(data.voice);
+                html += `
+                    <div class="result-card voice">
+                        <h3> Voice Analysis</h3>
+                        <div class="result-status ${statusText.toLowerCase().includes('parkinson') ? 'parkinson' : 'healthy'}">
+                            ${statusText}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Combined Results
+            if (data.combined) {
+                const statusText = safeStatus(data.combined);
+                html += `
+                    <div class="result-card combined">
+                        <h3> Combined Analysis</h3>
+                        <div class="result-status ${statusText.toLowerCase().includes('parkinson') ? 'parkinson' : 'healthy'}">
+                            ${statusText}
+                        </div>
+                        <div class="consensus">${data.combined.consensus ? data.combined.consensus : ''}</div>
+                    </div>
+                `;
+            }
+
+            resultsContainer.innerHTML = html;
+            resultsSection.style.display = html ? 'block' : 'none';
+
+            // Show precautions based on diagnosis
+            if (data.combined) {
+                const statusText = safeStatus(data.combined);
+                showPrecautions(statusText.toLowerCase().includes('parkinson'));
+            }
+        }
+
+        function showPrecautions(isParkinsons) {
+            const precautionsSection = document.getElementById('precautionsSection');
+            const precautionsGrid = document.getElementById('precautionsGrid');
+
+            let precautionCards = '';
+
+            if (isParkinsons) {
+                // Precautions for Parkinson's Detected
+                precautionCards = `
+                    <div class="precaution-card">
+                        <span class="precaution-icon">🏥</span>
+                        <div class="precaution-title">Consult a Neurologist</div>
+                        <div class="precaution-text">Schedule an appointment with a qualified neurologist for proper diagnosis and treatment plan.</div>
+                    </div>
+                    <div class="precaution-card">
+                        <span class="precaution-icon">💊</span>
+                        <div class="precaution-title">Medical Treatment</div>
+                        <div class="precaution-text">Follow prescribed medications as directed by your healthcare provider to manage symptoms.</div>
+                    </div>
+                    <div class="precaution-card">
+                        <span class="precaution-icon">🏃</span>
+                        <div class="precaution-title">Regular Exercise</div>
+                        <div class="precaution-text">Engage in physical therapy and regular exercise to improve mobility and muscle strength.</div>
+                    </div>
+                    <div class="precaution-card">
+                        <span class="precaution-icon">🧘</span>
+                        <div class="precaution-title">Stress Management</div>
+                        <div class="precaution-text">Practice meditation, yoga, or deep breathing exercises to reduce stress and improve mental health.</div>
+                    </div>
+                    <div class="precaution-card">
+                        <span class="precaution-icon">🛏️</span>
+                        <div class="precaution-title">Quality Sleep</div>
+                        <div class="precaution-text">Maintain a consistent sleep schedule and create a comfortable sleep environment.</div>
+                    </div>
+                    <div class="precaution-card">
+                        <span class="precaution-icon">🥗</span>
+                        <div class="precaution-title">Healthy Diet</div>
+                        <div class="precaution-text">Eat balanced, nutritious meals rich in antioxidants and vitamins to support brain health.</div>
+                    </div>
+                    <div class="precaution-card">
+                        <span class="precaution-icon">👥</span>
+                        <div class="precaution-title">Support Groups</div>
+                        <div class="precaution-text">Connect with support groups and communities to share experiences and learn coping strategies.</div>
+                    </div>
+                    <div class="precaution-card">
+                        <span class="precaution-icon">🔍</span>
+                        <div class="precaution-title">Regular Monitoring</div>
+                        <div class="precaution-text">Schedule regular check-ups to monitor disease progression and adjust treatment as needed.</div>
+                    </div>
+                `;
+
+        
+            }
+
+                precautionsGrid.innerHTML = precautionCards;
+                // Show precautions section only if there are cards to display
+                if (precautionCards && precautionCards.trim() !== '') {
+                    document.getElementById('precautionsSection').style.display = 'block';
+                } else {
+                    document.getElementById('precautionsSection').style.display = 'none';
+                }
+        }
+
+        function showError(message) {
+            const errorMsg = document.getElementById('errorMsg');
+            errorMsg.textContent = '⚠️ ' + message;
+            errorMsg.style.display = 'block';
+        }
+
+        function resetForm() {
+            document.getElementById('drawingInput').value = '';
+            document.getElementById('voiceInput').value = '';
+            document.getElementById('drawingName').textContent = '';
+            document.getElementById('voiceName').textContent = '';
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('warningMsg').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('precautionsSection').style.display = 'none';
+            document.getElementById('loading').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
